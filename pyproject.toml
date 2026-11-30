@@ -1,0 +1,36 @@
+[project]
+name = "energy-pipeline"
+version = "0.1.0"
+description = "Electricity consumption in Provence-Alpes-Cote d'Azur joined with Marseille weather"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2,<3",  # Evidently (TP6) does not support pandas 3 yet
+    "pyarrow>=16",
+    "requests>=2.31",
+    "pandera>=0.20",
+    "matplotlib>=3.8",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "jupyterlab>=4",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/energy_pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

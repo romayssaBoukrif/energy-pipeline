@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Notebooks
+.ipynb_checkpoints/
+notebooks/*.csv
+
+# Secrets
+.env
+
+# Data produced by the pipeline (the frozen copy in data/frozen/ IS committed)
+data/raw/
+data/processed/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
