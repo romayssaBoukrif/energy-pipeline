@@ -27,6 +27,30 @@ conda activate mlops
 pip install -e . --group dev
 ```
 
+## Run the Pipeline
+
+```text
+ingest -> validate -> transform -> validate -> save
+```
+
+Using the frozen data, without an internet connection:
+
+```bash
+uv run python -m energy_pipeline.pipeline --source frozen
+```
+
+Using the live APIs for the last 10 days:
+
+```bash
+uv run python -m energy_pipeline.pipeline --source api --days 10
+```
+
+For Conda, activate your environment and omit `uv run`.
+
+The output is saved to `data/processed/energy_hourly.parquet` by default.
+
+The pipeline can be safely re-run: each timestamp appears once, and newly retrieved rows replace existing rows for the same hour.
+
 ## Run the Project
 
 Start Python:
@@ -50,13 +74,9 @@ from energy_pipeline.transform import (
 
 config = load_config()
 
-raw_consumption = pd.read_csv(
-    config.data_dir / "frozen" / "consumption_paca.csv", sep=";"
-)
+raw_consumption = pd.read_csv(config.data_dir / "frozen" / "consumption_paca.csv", sep=";")
 
-raw_weather = pd.read_csv(
-    config.data_dir / "frozen" / "weather_marseille.csv"
-)
+raw_weather = pd.read_csv(config.data_dir / "frozen" / "weather_marseille.csv")
 
 consumption = clean_consumption(raw_consumption)
 weather = clean_weather(raw_weather)
