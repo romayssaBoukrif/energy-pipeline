@@ -38,7 +38,7 @@ def clean_consumption(raw: pd.DataFrame) -> pd.DataFrame:
     hourly = (
         df.set_index("timestamp")[list(CONSUMPTION_RENAME.values())]
         .resample("1h")
-        .mean()
+        .max()
         .dropna(subset=["consumption_mw"])
         .reset_index()
     )
