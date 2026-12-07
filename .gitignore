@@ -18,6 +18,11 @@ data/raw/
 data/processed/*
 !data/processed/energy_hourly.parquet
 
+# MLflow (local tracking database and saved models)
+mlflow.db
+mlruns/
+mlartifacts/
+
 # Editors and operating systems
 .vscode/
 .idea/
