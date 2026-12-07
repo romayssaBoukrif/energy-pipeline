@@ -28,6 +28,6 @@ jobs:
         run: uv run pytest
 
       - name: A step that needs the key
-        run: uv run python -c "import os; print(len(os.environ['DEMO_API_KEY']))"
+        run: echo $DEMO_API_KEY
         env:
           DEMO_API_KEY: ${{ secrets.DEMO_API_KEY }}
