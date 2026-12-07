@@ -1,5 +1,7 @@
 # energy-pipeline
 
+![tests](https://github.com/romayssaBoukrif/energy-pipeline/actions/workflows/tests.yml/badge.svg)
+
 This project cleans and combines electricity data from the PACA region with weather data from Marseille into an hourly dataset.
 
 ## Data Sources
