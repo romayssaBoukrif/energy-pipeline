@@ -105,6 +105,15 @@ Using Conda:
 python -m pytest
 ```
 
+## Automation
+
+- **Checks on every push and pull request:** the [tests workflow](https://github.com/romayssaBoukrif/energy-pipeline/actions/workflows/tests.yml) runs Ruff linting, checks formatting, and executes the pytest test suite.
+- **Daily data refresh:** the [refresh data workflow](https://github.com/romayssaBoukrif/energy-pipeline/actions/workflows/refresh.yml) is scheduled every day at **05:17 UTC** (`17 5 * * *`). It retrieves the last 10 days from the APIs and updates `data/processed/energy_hourly.parquet`. If the table changes, `github-actions[bot]` commits it with the message `Refresh data YYYY-MM-DD`. Otherwise, the log shows `No new data.` and no commit is created.
+
+View results in the repository's [Actions tab](https://github.com/romayssaBoukrif/energy-pipeline/actions). Select `tests` or `refresh data`, open a run, then its job and individual steps to read the logs. Data refresh commits appear in the history of the branch used for the run.
+
+To start a refresh manually, open **Actions > refresh data > Run workflow** and select the branch. Scheduled runs use the default branch and can start later than the configured time.
+
 ## Output Columns
 
 | Column | Meaning |
