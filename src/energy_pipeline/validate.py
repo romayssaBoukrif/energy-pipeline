@@ -11,7 +11,7 @@ RAW_CONSUMPTION_SCHEMA = pa.DataFrameSchema(
             pa.Check.isin(["Données définitives", "Données consolidées", "Données temps réel"]),
         ),
         # coerce=True: the API sometimes sends numbers as text ("28").
-        "consommation": pa.Column(float, pa.Check.in_range(500, 15000), coerce=True),
+        "consommation": pa.Column(float, pa.Check.in_range(500, 4000), coerce=True),
         "solaire": pa.Column(float, pa.Check.ge(0), coerce=True, nullable=True),
         "eolien": pa.Column(float, pa.Check.ge(0), coerce=True, nullable=True),
         "hydraulique": pa.Column(float, coerce=True, nullable=True),
