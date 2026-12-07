@@ -1,0 +1,11 @@
+# Project settings. Nothing here is secret, so this file is committed to Git.
+# The data folder can be overridden with the DATA_DIR environment variable.
+[paths]
+data_dir = "data"
+[consumption]
+region_code = "93"
+[weather]
+latitude = 43.2965
+# Provence-Alpes-Cote d'Azur
+# Marseille
+longitude = 5.3698
