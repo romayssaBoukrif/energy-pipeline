@@ -1,0 +1,5 @@
+﻿cluster,days,peak_hour,peak_ratio,weekend_pct,name
+0,192,14,1.1601424307509816,22.916666666666664,Pointe a 14 h (1.16 fois la moyenne)
+1,117,13,1.1170130260254478,92.3076923076923,Pointe a 13 h (1.12 fois la moyenne)
+2,259,19,1.1048970608523747,23.93822393822394,Pointe a 19 h (1.10 fois la moyenne)
+3,196,12,1.1178617888885585,2.0408163265306123,Pointe a 12 h (1.12 fois la moyenne)
