@@ -198,10 +198,12 @@ with tab_clusters:
         profiles = features.daily_profiles(hourly)
         labels = pd.Series(clustering.predict(profiles), index=profiles.index, name="cluster")
         if int(card["params"]["n_clusters"]) == 2:
-            labels = labels.map({
-                0: "Pointe à 19 h ",
-                1: "Pointe à 13 h ",
-            })
+            labels = labels.map(
+                {
+                    0: "Pointe à 19 h ",
+                    1: "Pointe à 13 h ",
+                }
+            )
         else:
             labels = "Type " + labels.astype(str)
         st.write(
