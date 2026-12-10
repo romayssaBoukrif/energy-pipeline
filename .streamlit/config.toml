@@ -1,0 +1,14 @@
+# Appearance of the application: colours and fonts, read by Streamlit at start.
+[theme]
+base = "light"
+primaryColor = "#0E7C86"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EEF4F5"
+textColor = "#12303A"
+font = "sans-serif"
+baseRadius = "medium"
+chartCategoricalColors = ["#0E7C86", "#F2A33A", "#C8553D", "#2E8B62", "#56666E"]
+
+# The application runs on the local machine: the "Deploy" button is hidden.
+[client]
+toolbarMode = "minimal"
