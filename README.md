@@ -29,6 +29,14 @@ conda activate mlops
 pip install -e . --group dev
 ```
 
+## Application
+
+Run this command from the project root to start the Streamlit dashboard.
+
+```bash
+uv run streamlit run app/streamlit_app.py
+```
+
 ## Run the Pipeline
 
 ```text
