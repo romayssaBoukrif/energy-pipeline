@@ -11,15 +11,19 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+import joblib
 import pandas as pd
 from evidently import Report
 from evidently.presets import DataDriftPreset, DataSummaryPreset
+from sklearn.metrics import precision_score, recall_score
 
+from energy_pipeline import features, kpis
 from energy_pipeline.config import PROJECT_ROOT, load_config
 from energy_pipeline.pipeline import OUTPUT_NAME
 
 logger = logging.getLogger("energy_pipeline")
 REPORTS_DIR = PROJECT_ROOT / "reports"
+MODELS_DIR = PROJECT_ROOT / "models"
 
 MAX_AGE_HOURS = 72  # older than this, the table is called stale
 MAX_MISSING_HOURS_SHARE = 0.02  # share of hours absent from the last 30 days
@@ -97,6 +101,127 @@ def drift_report(reference: pd.DataFrame, current: pd.DataFrame, html_path: Path
     return drifted
 
 
+def _model_period(hourly: pd.DataFrame, days: int, now: datetime | None):
+    if days <= 0 or hourly.empty:
+        raise ValueError("A non-empty hourly table and a positive number of days are required.")
+    last_day = hourly["timestamp"].max().tz_convert(kpis.LOCAL_TIMEZONE)
+    last_day = last_day.tz_localize(None).normalize() + pd.DateOffset(days=1)
+    today = pd.Timestamp(now or datetime.now(UTC))
+    today = today.tz_convert(kpis.LOCAL_TIMEZONE).tz_localize(None).normalize()
+    end = min(last_day, today)
+    return end - pd.DateOffset(days=days), end
+
+
+def _classification_features(hourly: pd.DataFrame) -> pd.DataFrame:
+    local = hourly["timestamp"].dt.tz_convert(kpis.LOCAL_TIMEZONE)
+    calendar = pd.date_range(local.min().normalize(), local.max().normalize(), freq="D")
+    expected = pd.Series(
+        [(day + pd.DateOffset(days=1) - day).total_seconds() / 3600 for day in calendar],
+        index=calendar.date,
+    )
+    counts = hourly.groupby(local.dt.date)["timestamp"].agg(["size", "nunique"])
+    complete = counts["size"].eq(expected) & counts["nunique"].eq(expected)
+    daily = kpis.daily_summary(hourly).set_index("date").reindex(calendar.date)
+    daily.index.name = "date"
+    daily.loc[~complete, ["mean_mw", "mean_temperature_c"]] = float("nan")
+    return features.build_daily_features(daily.reset_index())
+
+
+def classification_performance(
+    hourly: pd.DataFrame,
+    models_dir: Path = MODELS_DIR,
+    days: int = CURRENT_DAYS,
+    now: datetime | None = None,
+) -> dict:
+    card = json.loads((models_dir / "high-demand-classifier.json").read_text(encoding="utf-8"))
+    threshold = float(card["params"]["threshold_mw"])
+    start, end = _model_period(hourly, days, now)
+    table = _classification_features(hourly)
+    dates = pd.to_datetime(table["date"])
+    recent = table.loc[(dates >= start) & (dates < end)]
+    actual = (recent["mean_mw"] > threshold).astype(int)
+    predicted = pd.Series(index=recent.index, dtype=int)
+    if not recent.empty:
+        classifier = joblib.load(models_dir / "high-demand-classifier.joblib")
+        predicted = pd.Series(
+            classifier.predict(recent[features.CLASSIFIER_FEATURES]), index=recent.index
+        )
+    actual_positive_days = int(actual.sum())
+    predicted_positive_days = int(predicted.sum())
+    precision = (
+        float(precision_score(actual, predicted, zero_division=0))
+        if predicted_positive_days
+        else None
+    )
+    recall = (
+        float(recall_score(actual, predicted, zero_division=0)) if actual_positive_days else None
+    )
+    scores = {"precision": precision, "recall": recall}
+    reference = {name: float(card["metrics"][name]) for name in scores}
+    notes = []
+    if recent.empty:
+        notes.append("No usable completed days in this period.")
+    if precision is None:
+        notes.append("Precision is unavailable: no days were predicted as high-demand.")
+    if recall is None:
+        notes.append("Recall is unavailable: no actual high-demand days in this period.")
+    return {
+        "model_version": card["version"],
+        "threshold_mw": threshold,
+        "period": [str(start.date()), str((end - pd.DateOffset(days=1)).date())],
+        "expected_days": days,
+        "evaluated_days": len(recent),
+        "excluded_days": days - len(recent),
+        "actual_positive_days": actual_positive_days,
+        "predicted_positive_days": predicted_positive_days,
+        **{name: round(value, 4) if value is not None else None for name, value in scores.items()},
+        "model_card_metrics": reference,
+        "difference_from_card": {
+            name: round(value - reference[name], 4) if value is not None else None
+            for name, value in scores.items()
+        },
+        "notes": notes,
+    }
+
+
+def clustering_distribution(
+    hourly: pd.DataFrame,
+    models_dir: Path = MODELS_DIR,
+    days: int = CURRENT_DAYS,
+    now: datetime | None = None,
+) -> dict:
+    card = json.loads((models_dir / "daily-profile-clusters.json").read_text(encoding="utf-8"))
+    model = joblib.load(models_dir / "daily-profile-clusters.joblib")
+    n_clusters = int(card["params"]["n_clusters"])
+    start, end = _model_period(hourly, days, now)
+    profiles = features.daily_profiles(hourly)
+    profiles.index = pd.to_datetime(profiles.index)
+    periods = {}
+    for name, shift in (("current", 0), ("reference", 365)):
+        period_start = start - pd.DateOffset(days=shift)
+        period_end = end - pd.DateOffset(days=shift)
+        sample = profiles.loc[(profiles.index >= period_start) & (profiles.index < period_end)]
+        labels = pd.Series(dtype=int)
+        if not sample.empty:
+            labels = pd.Series(model.predict(sample))
+        counts = labels.value_counts().reindex(range(n_clusters), fill_value=0)
+        periods[name] = {
+            "period": [
+                str(period_start.date()),
+                str((period_end - pd.DateOffset(days=1)).date()),
+            ],
+            "expected_days": days,
+            "evaluated_days": len(sample),
+            "excluded_days": days - len(sample),
+            "counts": {str(cluster): int(count) for cluster, count in counts.items()},
+            "shares": {
+                str(cluster): float(count / len(sample)) if len(sample) else None
+                for cluster, count in counts.items()
+            },
+        }
+    return {"model_version": card["version"], "n_clusters": n_clusters, **periods}
+
+
 def run(reports_dir: Path = REPORTS_DIR, now: datetime | None = None) -> dict:
     """Compute every check, write reports/monitoring.html and reports/monitoring.json."""
     hourly = pd.read_parquet(load_config().data_dir / "processed" / OUTPUT_NAME)
@@ -109,6 +234,8 @@ def run(reports_dir: Path = REPORTS_DIR, now: datetime | None = None) -> dict:
         "reference_period": [str(reference["timestamp"].min()), str(reference["timestamp"].max())],
         "current_period": [str(current["timestamp"].min()), str(current["timestamp"].max())],
         "drift": drift_report(reference, current, reports_dir / "monitoring.html"),
+        "classification": classification_performance(hourly, now=now),
+        "clustering": clustering_distribution(hourly, now=now),
     }
     (reports_dir / "monitoring.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
@@ -135,6 +262,9 @@ def main() -> None:
     logger.info("completeness: %s", summary["completeness"])
     for column, result in summary["drift"].items():
         logger.info("drift %s: %s", column, result)
+
+    logger.info("classification: %s", summary["classification"])
+    logger.info("clustering: %s", summary["clustering"])
 
     problems = failed_checks(summary)
     for problem in problems:

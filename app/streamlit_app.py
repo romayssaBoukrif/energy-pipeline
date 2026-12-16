@@ -42,6 +42,10 @@ def load_model(name: str):
     return joblib.load(model_path), json.loads(card_path.read_text(encoding="utf-8"))
 
 
+def format_percentage(value: float | None) -> str:
+    return "Not available" if value is None or pd.isna(value) else f"{value:.2%}"
+
+
 hourly = load_hourly()
 daily = kpis.daily_summary(hourly)
 st.title("Electricity in Provence-Alpes-Côte d'Azur")
@@ -260,3 +264,86 @@ with tab_monitoring:
                 "drifted": st.column_config.CheckboxColumn("drifted"),
             },
         )
+
+        st.subheader("Classifier performance")
+        classifier_report = summary.get("classification")
+        if classifier_report is None:
+            st.info("No classifier performance results yet. Generate a new monitoring report.")
+        else:
+            period = classifier_report["period"]
+            st.caption(
+                f"Model version {classifier_report['model_version']}. "
+                f"Period: {period[0]} to {period[1]}. "
+                f"Evaluated days: {classifier_report['evaluated_days']} "
+                f"of {classifier_report['expected_days']}. "
+                f"High demand: daily mean above {classifier_report['threshold_mw']:.0f} MW."
+            )
+            metric_names = ["precision", "recall"]
+            performance = pd.DataFrame(
+                {
+                    "Metric": ["Precision", "Recall"],
+                    "Recent period": [
+                        format_percentage(classifier_report[metric]) for metric in metric_names
+                    ],
+                    "Model card": [
+                        format_percentage(classifier_report["model_card_metrics"][metric])
+                        for metric in metric_names
+                    ],
+                }
+            )
+            st.dataframe(performance, hide_index=True)
+            st.caption(
+                f"Actual high-demand days: {classifier_report['actual_positive_days']}. "
+                f"Days flagged by the model: {classifier_report['predicted_positive_days']}. "
+                "Precision is the share of alerts that were correct. "
+                "Recall is the share of actual high-demand days detected."
+            )
+            st.caption(
+                "The model card scores come from the original test period; "
+                "the recent evaluation covers a shorter window."
+            )
+            for note in classifier_report.get("notes", []):
+                st.info(note)
+
+        st.subheader("Cluster distribution")
+        clustering_report = summary.get("clustering")
+        if clustering_report is None:
+            st.info("No cluster distribution results yet. Generate a new monitoring report.")
+        else:
+            recent_distribution = clustering_report["current"]
+            reference_distribution = clustering_report["reference"]
+            st.caption(
+                f"Model version {clustering_report['model_version']}. "
+                f"Recent period: {recent_distribution['period'][0]} "
+                f"to {recent_distribution['period'][1]}. "
+                f"Reference period: {reference_distribution['period'][0]} "
+                f"to {reference_distribution['period'][1]}."
+            )
+            cluster_ids = [str(cluster) for cluster in range(clustering_report["n_clusters"])]
+            distribution = pd.DataFrame(
+                {
+                    "Cluster": [f"Group {cluster}" for cluster in cluster_ids],
+                    "Recent days": [
+                        recent_distribution["counts"][cluster] for cluster in cluster_ids
+                    ],
+                    "Recent share": [
+                        format_percentage(recent_distribution["shares"][cluster])
+                        for cluster in cluster_ids
+                    ],
+                    "Reference days": [
+                        reference_distribution["counts"][cluster] for cluster in cluster_ids
+                    ],
+                    "Reference share": [
+                        format_percentage(reference_distribution["shares"][cluster])
+                        for cluster in cluster_ids
+                    ],
+                }
+            )
+            st.dataframe(distribution, hide_index=True)
+            st.caption(
+                f"Complete profiles evaluated: {recent_distribution['evaluated_days']} "
+                f"of {recent_distribution['expected_days']} days in the recent period; "
+                f"{reference_distribution['evaluated_days']} "
+                f"of {reference_distribution['expected_days']} in the reference period. "
+                "Each profile contains 24 hourly measurements."
+            )
