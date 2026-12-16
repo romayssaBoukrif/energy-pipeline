@@ -28,3 +28,6 @@ mlartifacts/
 .idea/
 .DS_Store
 Thumbs.db
+
+reports/monitoring.html
+reports/monitoring_auto.*
