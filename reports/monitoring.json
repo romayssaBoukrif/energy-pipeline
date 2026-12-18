@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-17T11:40:22+00:00",
-  "rows": 18622,
+  "generated_at": "2026-12-18T11:17:13+00:00",
+  "rows": 18646,
   "freshness": {
-    "last_timestamp": "2026-12-16T23:00:00+00:00",
-    "age_hours": 12.7,
+    "last_timestamp": "2026-12-17T23:00:00+00:00",
+    "age_hours": 12.3,
     "ok": true
   },
   "completeness": {
@@ -13,36 +13,36 @@
     "ok": true
   },
   "reference_period": [
-    "2025-11-17 00:00:00+00:00",
-    "2025-12-16 23:00:00+00:00"
+    "2025-11-18 00:00:00+00:00",
+    "2025-12-17 23:00:00+00:00"
   ],
   "current_period": [
-    "2026-11-17 00:00:00+00:00",
-    "2026-12-16 23:00:00+00:00"
+    "2026-11-18 00:00:00+00:00",
+    "2026-12-17 23:00:00+00:00"
   ],
   "drift": {
     "consumption_mw": {
-      "score": 0.5023,
+      "score": 0.543,
       "threshold": 0.1,
       "drifted": true
     },
     "temperature_c": {
-      "score": 0.4252,
+      "score": 0.4076,
       "threshold": 0.1,
       "drifted": true
     },
     "wind_kmh": {
-      "score": 0.1734,
+      "score": 0.1983,
       "threshold": 0.1,
       "drifted": true
     },
     "humidity_pct": {
-      "score": 0.1233,
+      "score": 0.1064,
       "threshold": 0.1,
       "drifted": true
     },
     "solar_mw": {
-      "score": 0.1065,
+      "score": 0.1171,
       "threshold": 0.1,
       "drifted": true
     }
@@ -51,8 +51,8 @@
     "model_version": 4,
     "threshold_mw": 5230.0,
     "period": [
-      "2026-11-17",
-      "2026-12-16"
+      "2026-11-18",
+      "2026-12-17"
     ],
     "expected_days": 30,
     "evaluated_days": 30,
@@ -76,25 +76,25 @@
     "n_clusters": 2,
     "current": {
       "period": [
-        "2026-11-17",
-        "2026-12-16"
+        "2026-11-18",
+        "2026-12-17"
       ],
       "expected_days": 30,
       "evaluated_days": 30,
       "excluded_days": 0,
       "counts": {
-        "0": 27,
-        "1": 3
+        "0": 28,
+        "1": 2
       },
       "shares": {
-        "0": 0.9,
-        "1": 0.1
+        "0": 0.9333333333333333,
+        "1": 0.06666666666666667
       }
     },
     "reference": {
       "period": [
-        "2025-11-17",
-        "2025-12-16"
+        "2025-11-18",
+        "2025-12-17"
       ],
       "expected_days": 30,
       "evaluated_days": 30,
