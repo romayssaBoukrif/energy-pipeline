@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-20T10:49:16+00:00",
-  "rows": 18694,
+  "generated_at": "2026-12-21T12:57:37+00:00",
+  "rows": 18718,
   "freshness": {
-    "last_timestamp": "2026-12-19T23:00:00+00:00",
-    "age_hours": 11.8,
+    "last_timestamp": "2026-12-20T23:00:00+00:00",
+    "age_hours": 14.0,
     "ok": true
   },
   "completeness": {
@@ -13,36 +13,36 @@
     "ok": true
   },
   "reference_period": [
-    "2025-11-20 00:00:00+00:00",
-    "2025-12-19 23:00:00+00:00"
+    "2025-11-21 00:00:00+00:00",
+    "2025-12-20 23:00:00+00:00"
   ],
   "current_period": [
-    "2026-11-20 00:00:00+00:00",
-    "2026-12-19 23:00:00+00:00"
+    "2026-11-21 00:00:00+00:00",
+    "2026-12-20 23:00:00+00:00"
   ],
   "drift": {
     "consumption_mw": {
-      "score": 0.4589,
+      "score": 0.375,
       "threshold": 0.1,
       "drifted": true
     },
     "temperature_c": {
-      "score": 0.2394,
+      "score": 0.1397,
       "threshold": 0.1,
       "drifted": true
     },
     "wind_kmh": {
-      "score": 0.1876,
+      "score": 0.2294,
       "threshold": 0.1,
       "drifted": true
     },
     "humidity_pct": {
-      "score": 0.1273,
+      "score": 0.1266,
       "threshold": 0.1,
       "drifted": true
     },
     "solar_mw": {
-      "score": 0.1283,
+      "score": 0.1427,
       "threshold": 0.1,
       "drifted": true
     }
@@ -51,8 +51,8 @@
     "model_version": 4,
     "threshold_mw": 5230.0,
     "period": [
-      "2026-11-20",
-      "2026-12-19"
+      "2026-11-21",
+      "2026-12-20"
     ],
     "expected_days": 30,
     "evaluated_days": 30,
@@ -76,8 +76,8 @@
     "n_clusters": 2,
     "current": {
       "period": [
-        "2026-11-20",
-        "2026-12-19"
+        "2026-11-21",
+        "2026-12-20"
       ],
       "expected_days": 30,
       "evaluated_days": 30,
@@ -93,8 +93,8 @@
     },
     "reference": {
       "period": [
-        "2025-11-20",
-        "2025-12-19"
+        "2025-11-21",
+        "2025-12-20"
       ],
       "expected_days": 30,
       "evaluated_days": 30,
