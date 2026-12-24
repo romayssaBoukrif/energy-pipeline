@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-23T12:18:02+00:00",
-  "rows": 18766,
+  "generated_at": "2026-12-24T12:26:31+00:00",
+  "rows": 18790,
   "freshness": {
-    "last_timestamp": "2026-12-22T23:00:00+00:00",
-    "age_hours": 13.3,
+    "last_timestamp": "2026-12-23T23:00:00+00:00",
+    "age_hours": 13.4,
     "ok": true
   },
   "completeness": {
@@ -13,36 +13,36 @@
     "ok": true
   },
   "reference_period": [
-    "2025-11-23 00:00:00+00:00",
-    "2025-12-22 23:00:00+00:00"
+    "2025-11-24 00:00:00+00:00",
+    "2025-12-23 23:00:00+00:00"
   ],
   "current_period": [
-    "2026-11-23 00:00:00+00:00",
-    "2026-12-22 23:00:00+00:00"
+    "2026-11-24 00:00:00+00:00",
+    "2026-12-23 23:00:00+00:00"
   ],
   "drift": {
     "consumption_mw": {
-      "score": 0.0674,
+      "score": 0.0975,
       "threshold": 0.1,
       "drifted": false
     },
     "temperature_c": {
-      "score": 0.1758,
+      "score": 0.2616,
       "threshold": 0.1,
       "drifted": true
     },
     "wind_kmh": {
-      "score": 0.2125,
+      "score": 0.222,
       "threshold": 0.1,
       "drifted": true
     },
     "humidity_pct": {
-      "score": 0.1311,
+      "score": 0.1132,
       "threshold": 0.1,
       "drifted": true
     },
     "solar_mw": {
-      "score": 0.1797,
+      "score": 0.1995,
       "threshold": 0.1,
       "drifted": true
     }
@@ -51,23 +51,23 @@
     "model_version": 4,
     "threshold_mw": 5230.0,
     "period": [
-      "2026-11-23",
-      "2026-12-22"
+      "2026-11-24",
+      "2026-12-23"
     ],
     "expected_days": 30,
     "evaluated_days": 30,
     "excluded_days": 0,
-    "actual_positive_days": 5,
-    "predicted_positive_days": 8,
-    "precision": 0.5,
-    "recall": 0.8,
+    "actual_positive_days": 6,
+    "predicted_positive_days": 9,
+    "precision": 0.5556,
+    "recall": 0.8333,
     "model_card_metrics": {
       "precision": 0.9737,
       "recall": 0.7872
     },
     "difference_from_card": {
-      "precision": -0.4737,
-      "recall": 0.0128
+      "precision": -0.4181,
+      "recall": 0.0461
     },
     "notes": []
   },
@@ -76,8 +76,8 @@
     "n_clusters": 2,
     "current": {
       "period": [
-        "2026-11-23",
-        "2026-12-22"
+        "2026-11-24",
+        "2026-12-23"
       ],
       "expected_days": 30,
       "evaluated_days": 30,
@@ -93,8 +93,8 @@
     },
     "reference": {
       "period": [
-        "2025-11-23",
-        "2025-12-22"
+        "2025-11-24",
+        "2025-12-23"
       ],
       "expected_days": 30,
       "evaluated_days": 30,
